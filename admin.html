@@ -19,64 +19,32 @@
     button { border: 0; background: #345fd0; color: white; font-weight: 700; cursor: pointer; }
     #status { min-height: 1.6em; margin-bottom: 0; }
   </style>
-  <script src="vehicles.js?v=2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="supabase-config.js"></script>
+  <script src="vehicles.js?v=3"></script>
 </head>
 <body>
   <a href="./">‹ 내 차량으로 돌아가기</a>
   <h1>보험사 변경</h1>
-  <p>관리자 시연 페이지입니다. 저장한 보험사 이름은 이 브라우저의 고객 화면에만 반영됩니다. 실제 계약 정보는 입력하지 마세요.</p>
-  <form id="insurance">
-    <label for="vehicle">차량 선택</label>
-    <select id="vehicle"></select>
-    <label for="insurer">내 보험사</label>
-    <input id="insurer" required maxlength="60" autocomplete="off">
-    <button type="submit">저장</button>
-    <p id="status" role="status"></p>
+  <p>저장한 보험사 이름은 고객 화면에 실시간으로 반영됩니다.</p>
+  <form id="login" hidden>
+    <label for="email">관리자 이메일</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">비밀번호</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">로그인</button>
   </form>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const form = document.getElementById('insurance');
-      const vehicle = document.getElementById('vehicle');
-      const insurer = document.getElementById('insurer');
-      const status = document.getElementById('status');
-      const selectedVehicle = () => vehicles.find(item => item.id === vehicle.value);
-
-      for (const item of vehicles) {
-        vehicle.add(new Option(`${item.display} · ${item.plate}`, item.id));
-      }
-
-      function showInsurer() {
-        insurer.value = insurerFor(selectedVehicle());
-        insurer.setCustomValidity('');
-        status.textContent = '';
-      }
-
-      vehicle.addEventListener('change', showInsurer);
-      insurer.addEventListener('input', () => {
-        insurer.setCustomValidity('');
-        status.textContent = '';
-      });
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        const value = insurer.value.trim();
-        if (!value) {
-          insurer.setCustomValidity('보험사 이름을 입력하세요.');
-          insurer.reportValidity();
-          return;
-        }
-        const item = selectedVehicle();
-        const overrides = readInsurerOverrides();
-        overrides[item.id] = value;
-        try {
-          localStorage.setItem(insurerStorageKey, JSON.stringify(overrides));
-          insurer.value = value;
-          status.textContent = `${item.plate}의 보험사를 저장했습니다.`;
-        } catch {
-          status.textContent = '저장하지 못했습니다. 브라우저의 사이트 데이터 설정을 확인하세요.';
-        }
-      });
-      showInsurer();
-    });
-  </script>
+  <div id="editor" hidden>
+    <form id="insurance">
+      <label for="vehicle">차량 선택</label>
+      <select id="vehicle"></select>
+      <label for="insurer">내 보험사</label>
+      <input id="insurer" required maxlength="60" autocomplete="off">
+      <button type="submit">저장</button>
+    </form>
+    <button id="logout" type="button">로그아웃</button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <script src="admin.js"></script>
 </body>
 </html>

@@ -5,19 +5,8 @@ const vehicles=[
 {id:'cyber',name:'Cybertruck',display:'Cybertruck',plate:'00가 0003',image:'assets/tesla_cybertruck_user.png',insurer:'C손해보험',renew:'확인 중',update:'2026. 11. 26.',phone:'',history:'시연용 접수 기록 없음'}
 ];
 
-const insurerStorageKey = 'smartfit.demo.insurers';
-
-function readInsurerOverrides() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(insurerStorageKey));
-    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-  } catch {
-    return {};
-  }
-}
+const sharedInsurers = new Map();
 
 function insurerFor(vehicle) {
-  const value = readInsurerOverrides()[vehicle.id];
-  return typeof value === 'string' && value.trim() ? value : vehicle.insurer;
+  return sharedInsurers.get(vehicle.id) ?? vehicle.insurer;
 }
-
