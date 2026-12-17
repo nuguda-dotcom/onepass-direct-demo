@@ -18,6 +18,8 @@ const vehicles = [
   },
   {
     id: 'demo-car', name: '가상 차량', display: '가상 차량', plate: '00가 0004',
+    image: 'https://platform.cstatic-images.com/in/v2/stock_photos/6752f173-23a5-46c4-9227-e66a6293850b/02442210-7a7f-4f39-8b2c-58a9c2229d40.png',
+    imageAlt: '은색 포르쉐 911 시연 이미지',
     insurer: '미등록', history: '시연용 접수 기록 없음', selfManaged: true
   }
 ];
@@ -77,25 +79,24 @@ function insurerFor(vehicle) {
 // 2025년 자동차보험 원수보험료 순서. 금융감독원 사업실적(2026-03-25).
 // 캐롯은 공시의 합병 전 실적 순서를 따르며 사고접수 번호가 별도입니다.
 const insurerContacts = {
-  '삼성화재': { phone: '1588-5114' },
+  '삼성화재': { phone: '1588-5114', logo: 'https://imgmmw.mbn.co.kr/storage/news/2021/09/11/c919706af01928fd4f2ad8c16f7b777e.png' },
   'DB손해보험': {
     phone: '1588-0100',
     logo: 'https://www.idbins.com/pcweb/bizxpress/cmy/__media/img_ci_02.png'
   },
   '현대해상': {
     phone: '1588-5656',
-    logo: 'https://www.hi.co.kr/assets/images/web/hi_logo-w.png',
-    darkLogoBackground: true
+    logo: 'https://images.seeklogo.com/logo-png/47/1/hyundai-marine-fire-insurance-logo-png_seeklogo-471085.png?v=1957794584682301416'
   },
-  'KB손해보험': { phone: '1544-0114' },
-  '한화손해보험': { phone: '1566-8000' },
-  '메리츠화재': { phone: '1566-7711' },
-  'AXA손해보험': { phone: '1566-1566' },
-  '한화손보 캐롯': { phone: '1566-0300' },
-  '하나손해보험': { phone: '1566-3000' },
-  '흥국화재': { phone: '1688-1688' },
-  '롯데손해보험': { phone: '1588-3344' },
-  '예별손해보험': { phone: '1588-5959' }
+  'KB손해보험': { phone: '1544-0114', logo: 'https://d2juy7qzamcf56.cloudfront.net/2024-08-08/d865c285-1b6b-4ebc-83b7-2c039316d86b.png' },
+  '한화손해보험': { phone: '1566-8000', logo: 'https://cdn.imweb.me/thumbnail/20231220/8bf344b82f833.png' },
+  '메리츠화재': { phone: '1566-7711', logo: 'https://cdn.imweb.me/thumbnail/20231220/662c460d8ba39.png' },
+  'AXA손해보험': { phone: '1566-1566', logo: 'https://www.liblogo.com/img-logo/ax729a6d9-axa-logo-axa-logo-dive-in-festival-21-23-september-2021.png' },
+  '한화손보 캐롯': { phone: '1566-0300', logo: 'https://cardoc.co.kr/insurance/ins_logo_carrot.png' },
+  '하나손해보험': { phone: '1566-3000', logo: 'https://www.hanainsure.co.kr/static/resources/mo/img/hana_kakako_img_800x400.png' },
+  '흥국화재': { phone: '1688-1688', logo: 'https://www.heungkukfire.co.kr/common/images/common/header/kakao_logo.png' },
+  '롯데손해보험': { phone: '1588-3344', logo: 'https://static.jobda.im/public/4e5d0dc4-fb2d-4428-9594-0f4c4285a00c.png' },
+  '예별손해보험': { phone: '1588-5959', logo: 'https://kdicwebzine.or.kr/vol57/media/img/sub/f3/img_4_05.jpg' }
 };
 
 function listedInsurer(name) {
