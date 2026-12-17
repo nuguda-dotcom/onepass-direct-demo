@@ -1,9 +1,34 @@
 'use strict';
-const vehicles=[
-{id:'modely1',name:'Model Y',display:'Model Y · 첫 번째',plate:'00가 0001',image:'assets/tesla_model_y_user.png',insurer:'DB손해보험',renew:'2027. 10. 17.',update:'2026. 11. 26.',phone:'',history:'시연용 접수 기록 없음'},
-{id:'modely2',name:'Model Y',display:'Model Y · 두 번째',plate:'00가 0002',image:'assets/tesla_model_y_user.png',insurer:'B손해보험',renew:'2027. 08. 04.',update:'2026. 11. 12.',phone:'',history:'시연용 접수 기록 없음'},
-{id:'cyber',name:'Cybertruck',display:'Cybertruck',plate:'00가 0003',image:'assets/tesla_cybertruck_user.png',insurer:'C손해보험',renew:'확인 중',update:'2026. 11. 26.',phone:'',history:'시연용 접수 기록 없음'}
+const vehicles = [
+  {
+    id: 'casper', name: '현대 캐스퍼', display: '현대 캐스퍼', plate: '163거41**',
+    image: 'hyundai-casper.png', insurer: '현대해상', start: '2026-08-06', renew: '2027-08-06',
+    history: '시연용 접수 기록 없음'
+  },
+  {
+    id: 'model-y', name: '테슬라 모델 Y', display: '테슬라 모델 Y', plate: '63수58**',
+    image: 'assets/tesla_model_y_user.png', insurer: '현대해상',
+    start: '2026-05-21', renew: '2027-05-21',
+    history: '시연용 접수 기록 없음'
+  },
+  {
+    id: 'model-yl', name: '테슬라 모델 YL', display: '테슬라 모델 YL', plate: '14모59**',
+    insurer: 'DB손해보험', start: '2026-05-22', renew: '2027-05-22',
+    history: '시연용 접수 기록 없음'
+  }
 ];
+
+function insurancePeriod(vehicle) {
+  return vehicle.start && vehicle.renew
+    ? [vehicle.start, vehicle.renew].map(date => date.replaceAll('-', '. ')).join(' ~ ')
+    : '미등록';
+}
+
+function coverageStatus(vehicle) {
+  if (!vehicle.renew) return '기간 미등록';
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+  return today > vehicle.renew ? '기간 만료' : '관리자 반영 정보';
+}
 
 const sharedInsurers = new Map();
 
