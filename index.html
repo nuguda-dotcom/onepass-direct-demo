@@ -9,7 +9,7 @@
 .modal .callLink{display:block;margin:16px 0 10px;padding:14px;background:#4276eb;border-radius:10px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
 .modal .callLink + button{background:#373a40}
 </style></head><body><div class="app"><header><div><strong>스마트핏</strong><span>SMARTFIT</span></div><div class="demo">DEMO</div></header><main id="screen"></main><nav id="nav"></nav></div><div id="modalHost"></div>
-<script src="vehicles.js?v=7"></script>
+<script src="vehicles.js?v=8"></script>
 <script>
 'use strict';
 // 모든 보험계약 정보 및 등록번호는 시연용 가상값입니다. 차량 이미지만 사용자가 제공한 캡처에서 발췌했습니다.
@@ -28,20 +28,43 @@ function vehicleImage(vehicle){return vehicle.image ? `<img src="${vehicle.image
 function vehicleHero(){let x=v();return `<div class="chooseWrap"><select aria-label="차량 선택" class="carSelect" onchange="changeVehicle(this.value)">${vehicles.map(y=>`<option value="${y.id}" ${y.id===x.id?'selected':''}>${escapeHTML(y.display)}</option>`).join('')}</select></div><p class="carIntro">차량을 선택하면 보험·사고지원 정보가 함께 변경됩니다.</p>${x.image ? `<div class="carStage">${vehicleImage(x)}</div>` : ''}<div class="plateArea">${imgPlate()}<div class="plateCaption">${x.selfManaged?'시연용 가상 차량번호':'차량번호 · 끝 두 자리 숨김'}</div></div>`}
 function insurerBrand(name){
   const contact=contactForInsurer(name);
-  const logo=contact ? `<img class="insurerLogo ${contact.darkLogoBackground?'dark':''}" src="${contact.logo}" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true;this.style.display='none'">` : '';
+  const logo=contact?.logo ? `<img class="insurerLogo ${contact.darkLogoBackground?'dark':''}" src="${contact.logo}" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true;this.style.display='none'">` : '';
   return `${logo}<span>${escapeHTML(name)}</span>`;
 }
 function insuranceCard(){let x=v();return `<section class="card"><div class="row"><span class="label">등록 보험사</span><span class="status">${coverageStatus(x)}</span></div><div class="name insurerBrand" data-insurer-brand>${insurerBrand(insurerFor(x))}</div><div class="hair"></div><div class="row"><span class="label">보험기간</span><b style="font-size:14px">${escapeHTML(insurancePeriod(x))}</b></div>${x.selfManaged?'':'<p class="notice" style="margin-bottom:0">보험 변경·갱신 내역은 운영자가 업데이트하며 고객은 수정하지 않습니다.</p>'}</section>`}
 function home(){return `<p class="topline">MY VEHICLE PASS</p>${vehicleHero()}${insuranceCard()}${v().selfManaged?demoPolicyForm():''}<h2 class="section">사고가 발생했다면</h2>${actions()}<h2 class="section">차량 관리</h2><button class="menuLine" onclick="go('discount')"><span>놓칠 수 있는 할인정보</span><i>›</i></button><button class="menuLine" onclick="go('history')"><span>사고접수·차량이력</span><i>›</i></button><p class="notice">이 사이트는 디자인·기능 시연용으로, 실제 보험계약 조회 및 사고접수·상담·첨부파일 전송은 지원하지 않습니다.</p>`}
+let editingDemoPolicy=false;
+
+function toggleDemoEditor(editing){
+  editingDemoPolicy=editing;
+  render();
+  document.getElementById(editing?'demoInsurer':'editDemoPolicy')?.focus();
+}
+
 function demoPolicyForm(){
   const saved=readDemoPolicy();
+  if (saved.insurer && !editingDemoPolicy) {
+    return `<button id="editDemoPolicy" class="menuLine" type="button" onclick="toggleDemoEditor(true)"><span>보험정보 수정</span><i aria-hidden="true">›</i></button><p class="small" id="demoPolicyStatus" role="status"></p>`;
+  }
   const mode=saved.mode || 'start';
+  const choice=listedInsurer(saved.insurer || '') || (saved.insurer ? 'custom' : '');
+  const direct=choice==='custom';
   return `<section class="card">
     <h2 class="section" style="margin-top:0">가상 차량 보험정보 입력</h2>
     <p class="small">이 브라우저에 저장됩니다.</p>
     <form id="demoPolicy" onsubmit="saveDemoPolicy(event)" oninput="updatePolicyDates(this)">
       <label class="formLabel" for="demoInsurer">보험사</label>
-      <input class="field" id="demoInsurer" name="insurer" required maxlength="60" value="${escapeHTML(saved.insurer || '')}" placeholder="보험사 이름 입력">
+      <select class="field" id="demoInsurer" name="insurer" required onchange="updateInsurerFields(this.form)">
+        <option value="">보험사 선택</option>
+        ${Object.keys(insurerContacts).map(name=>`<option ${name===choice?'selected':''}>${escapeHTML(name)}</option>`).join('')}
+        <option value="custom" ${direct?'selected':''}>직접 입력</option>
+      </select>
+      <fieldset id="demoCustomInsurer" style="border:0;padding:0;margin:0" ${direct?'':'hidden disabled'}>
+        <label class="formLabel" for="demoInsurerName">보험사 이름</label>
+        <input class="field" id="demoInsurerName" name="insurerName" required maxlength="60" value="${escapeHTML(direct?saved.insurer:'')}">
+        <label class="formLabel" for="demoInsurerPhone">사고접수 번호 (선택)</label>
+        <input class="field" id="demoInsurerPhone" name="insurerPhone" type="tel" maxlength="18" value="${escapeHTML(direct?saved.phone || '':'')}">
+      </fieldset>
       <label class="formLabel" for="demoMode">보험기간 계산</label>
       <select class="field" id="demoMode" name="mode" onchange="updatePolicyDates(this.form)">
         <option value="start" ${mode==='start'?'selected':''}>시작일 기준 · 1년</option>
@@ -53,9 +76,16 @@ function demoPolicyForm(){
       <label class="formLabel" for="demoRenew">종료일</label>
       <input class="field" id="demoRenew" name="renew" type="date" required min="0001-01-01" max="9999-12-31" value="${escapeHTML(saved.renew || '')}" ${mode==='start'?'readonly':''}>
       <button class="actionButton" type="submit">보험정보 저장</button>
+      ${saved.insurer?'<button class="menuLine" type="button" onclick="toggleDemoEditor(false)">취소</button>':''}
       <p class="small" id="demoPolicyStatus" role="status"></p>
     </form>
   </section>`;
+}
+
+function updateInsurerFields(form){
+  const fields=document.getElementById('demoCustomInsurer');
+  fields.hidden=form.elements.insurer.value!=='custom';
+  fields.disabled=fields.hidden;
 }
 
 function updatePolicyDates(form){
@@ -71,22 +101,29 @@ function saveDemoPolicy(event){
   event.preventDefault();
   const form=event.currentTarget;
   updatePolicyDates(form);
-  const {insurer,start,renew,mode}=form.elements;
-  const name=insurer.value.trim();
+  const {insurer,insurerName,insurerPhone,start,renew,mode}=form.elements;
+  const direct=insurer.value==='custom';
+  const name=direct?insurerName.value.trim():insurer.value;
+  const phone=direct?insurerPhone.value.trim():'';
+  const digits=phone.replace(/[ -]/g,'');
   const status=document.getElementById('demoPolicyStatus');
   if (!name || !start.value || !renew.value || start.value >= renew.value) {
     status.textContent='보험사 이름을 입력하고 종료일이 시작일보다 뒤인지 확인하세요.';
     return;
   }
+  if (phone && !/^[0-9]{8,11}$/.test(digits)) {
+    status.textContent='사고접수 번호는 숫자 8~11자리로 입력하세요.';
+    return;
+  }
   try {
     localStorage.setItem(demoPolicyKey, JSON.stringify({
-      insurer:name,start:start.value,renew:renew.value,mode:mode.value
+      insurer:name,phone,start:start.value,renew:renew.value,mode:mode.value
     }));
   } catch {
     status.textContent='저장하지 못했습니다. 브라우저의 사이트 데이터 설정을 확인하세요.';
     return;
   }
-  render();
+  toggleDemoEditor(false);
   document.getElementById('demoPolicyStatus').textContent='보험정보를 저장했습니다.';
 }
 
@@ -101,12 +138,16 @@ function render(){document.getElementById('screen').innerHTML=({home,accident,vi
 function showModal(type){
   const x=v();
   const name=insurerFor(x);
-  const contact=contactForInsurer(name);
+  const customPhone=x.selfManaged?readDemoPolicy().phone:'';
+  const verifiedContact=contactForInsurer(name);
+  const personalContact=typeof customPhone==='string' && /^[0-9 -]+$/.test(customPhone)
+    && /^[0-9]{8,11}$/.test(customPhone.replace(/[ -]/g,'')) ? {phone:customPhone} : undefined;
+  const contact=verifiedContact || personalContact;
   const phone=type==='phone';
   const message=phone
-    ? `${escapeHTML(x.name)} (${escapeHTML(x.plate)})<br>선택 차량 보험사: <b>${escapeHTML(name)}</b><br>${contact?'자동차 사고접수 대표번호':'이 보험사의 대표번호가 등록되어 있지 않습니다.'}`
+    ? `${escapeHTML(x.name)} (${escapeHTML(x.plate)})<br>선택 차량 보험사: <b>${escapeHTML(name)}</b><br>${contact?(verifiedContact?'자동차 사고접수 대표번호':'직접 입력한 사고접수 번호'):'이 보험사의 대표번호가 등록되어 있지 않습니다.'}`
     : '접수 흐름을 확인했습니다. 입력하신 정보와 첨부 파일은 외부 서버로 전송되지 않았습니다.';
-  const callLink=phone&&contact ? `<a class="callLink" href="tel:${contact.phone.replaceAll('-','')}">${contact.phone} 전화하기</a>` : '';
+  const callLink=phone&&contact ? `<a class="callLink" href="tel:${contact.phone.replace(/[ -]/g,'')}">${contact.phone} 전화하기</a>` : '';
   document.getElementById('modalHost').innerHTML=`<div class="modalCover" onclick="closeModal(event)"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()"><h3 id="modalTitle" ${phone?'data-insurer-call':''}>${phone?'보험사 전화 연결':'모의 신청 완료'}</h3><p>${message}</p>${callLink}<button onclick="closeModal()">${callLink?'닫기':'확인'}</button></div></div>`;
 }
 function closeModal(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('modalHost').innerHTML=''}

@@ -74,20 +74,42 @@ function insurerFor(vehicle) {
   return typeof saved === 'string' && saved.trim() ? saved : vehicle.insurer;
 }
 
+// 2025년 자동차보험 원수보험료 순서. 금융감독원 사업실적(2026-03-25).
+// 캐롯은 공시의 합병 전 실적 순서를 따르며 사고접수 번호가 별도입니다.
 const insurerContacts = {
+  '삼성화재': { phone: '1588-5114' },
+  'DB손해보험': {
+    phone: '1588-0100',
+    logo: 'https://www.idbins.com/pcweb/bizxpress/cmy/__media/img_ci_02.png'
+  },
   '현대해상': {
     phone: '1588-5656',
     logo: 'https://www.hi.co.kr/assets/images/web/hi_logo-w.png',
     darkLogoBackground: true
   },
-  'DB손해보험': {
-    phone: '1588-0100',
-    logo: 'https://www.idbins.com/pcweb/bizxpress/cmy/__media/img_ci_02.png'
-  }
+  'KB손해보험': { phone: '1544-0114' },
+  '한화손해보험': { phone: '1566-8000' },
+  '메리츠화재': { phone: '1566-7711' },
+  'AXA손해보험': { phone: '1566-1566' },
+  '한화손보 캐롯': { phone: '1566-0300' },
+  '하나손해보험': { phone: '1566-3000' },
+  '흥국화재': { phone: '1688-1688' },
+  '롯데손해보험': { phone: '1588-3344' },
+  '예별손해보험': { phone: '1588-5959' }
 };
 
+function listedInsurer(name) {
+  const normalized = name.replace(/\s+/g, '').toUpperCase();
+  const aliases = {
+    '현대해상화재보험': '현대해상', 'DB손보': 'DB손해보험',
+    'KB손보': 'KB손해보험', '한화손보': '한화손해보험',
+    '악사손해보험': 'AXA손해보험', '악사': 'AXA손해보험',
+    '캐롯손해보험': '한화손보 캐롯', '캐롯': '한화손보 캐롯'
+  };
+  return Object.keys(insurerContacts).find(key => key.replace(/\s+/g, '') === normalized)
+    ?? (Object.hasOwn(aliases, normalized) ? aliases[normalized] : undefined);
+}
+
 function contactForInsurer(name) {
-  const normalized = name.replace(/\s+/g, '');
-  const key = { '현대해상화재보험': '현대해상', 'DB손보': 'DB손해보험' }[normalized] || normalized;
-  return Object.hasOwn(insurerContacts, key) ? insurerContacts[key] : undefined;
+  return insurerContacts[listedInsurer(name)];
 }
