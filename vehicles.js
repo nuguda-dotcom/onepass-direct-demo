@@ -88,7 +88,7 @@ const insurerContacts = {
     phone: '1588-5656',
     logo: 'https://images.seeklogo.com/logo-png/47/1/hyundai-marine-fire-insurance-logo-png_seeklogo-471085.png?v=1957794584682301416', logoCanvas: true
   },
-  'KB손해보험': { phone: '1544-0114', logo: 'https://d2juy7qzamcf56.cloudfront.net/2024-08-08/d865c285-1b6b-4ebc-83b7-2c039316d86b.png' },
+  'KB손해보험': { phone: '1544-0114', logo: 'https://d2juy7qzamcf56.cloudfront.net/2024-08-08/d865c285-1b6b-4ebc-83b7-2c039316d86b.png', logoCanvas: 'wide' },
   '한화손해보험': { phone: '1566-8000', logo: 'https://cdn.imweb.me/thumbnail/20231220/8bf344b82f833.png' },
   '메리츠화재': { phone: '1566-7711', logo: 'https://cdn.imweb.me/thumbnail/20231220/662c460d8ba39.png' },
   'AXA손해보험': { phone: '1566-1566', logo: 'https://www.liblogo.com/img-logo/ax729a6d9-axa-logo-axa-logo-dive-in-festival-21-23-september-2021.png' },
