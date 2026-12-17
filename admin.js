@@ -5,7 +5,7 @@ const vehicle = document.getElementById('vehicle');
 const insurer = document.getElementById('insurer');
 const status = document.getElementById('status');
 
-for (const item of vehicles) {
+for (const item of vehicles.filter(item => !item.selfManaged)) {
   vehicle.add(new Option(`${item.display} · ${item.plate}`, item.id));
 }
 

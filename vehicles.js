@@ -15,8 +15,33 @@ const vehicles = [
     id: 'model-yl', name: '테슬라 모델 YL', display: '테슬라 모델 YL', plate: '14모59**',
     image: 'tesla-model-yl.png', insurer: 'DB손해보험', start: '2026-05-22', renew: '2027-05-22',
     history: '시연용 접수 기록 없음'
+  },
+  {
+    id: 'demo-car', name: '가상 차량', display: '가상 차량', plate: '00가 0004',
+    insurer: '미등록', history: '시연용 접수 기록 없음', selfManaged: true
   }
 ];
+
+const demoPolicyKey = 'smartfit.demo.vehicle-policy';
+
+function readDemoPolicy() {
+  try {
+    return JSON.parse(localStorage.getItem(demoPolicyKey)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function addPolicyYear(date, difference) {
+  if (!date) return '';
+  const [year, month, day] = date.split('-').map(Number);
+  const nextYear = year + difference;
+  if (nextYear < 1 || nextYear > 9999) return '';
+  const leapYear = nextYear % 4 === 0 && (nextYear % 100 !== 0 || nextYear % 400 === 0);
+  const nextDay = month === 2 && day === 29 && !leapYear ? 28 : day;
+  return [String(nextYear).padStart(4, '0'), String(month).padStart(2, '0'),
+    String(nextDay).padStart(2, '0')].join('-');
+}
 
 function insurancePeriod(vehicle) {
   return vehicle.start && vehicle.renew
@@ -27,7 +52,9 @@ function insurancePeriod(vehicle) {
 function coverageStatus(vehicle) {
   if (!vehicle.renew) return '기간 미등록';
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-  return today > vehicle.renew ? '기간 만료' : '관리자 반영 정보';
+  if (today < vehicle.start) return '시작 전';
+  if (today > vehicle.renew) return '기간 만료';
+  return vehicle.selfManaged ? '직접 입력 정보' : '관리자 반영 정보';
 }
 
 const insurerStorageKey = 'smartfit.demo.insurers';
@@ -42,6 +69,7 @@ function readInsurerOverrides() {
 }
 
 function insurerFor(vehicle) {
+  if (vehicle.selfManaged) return readDemoPolicy().insurer || vehicle.insurer;
   const saved = readInsurerOverrides()[vehicle.id];
   return typeof saved === 'string' && saved.trim() ? saved : vehicle.insurer;
 }

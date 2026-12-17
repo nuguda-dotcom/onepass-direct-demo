@@ -9,32 +9,94 @@
 .modal .callLink{display:block;margin:16px 0 10px;padding:14px;background:#4276eb;border-radius:10px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
 .modal .callLink + button{background:#373a40}
 </style></head><body><div class="app"><header><div><strong>스마트핏</strong><span>SMARTFIT</span></div><div class="demo">DEMO</div></header><main id="screen"></main><nav id="nav"></nav></div><div id="modalHost"></div>
-<script src="vehicles.js?v=6"></script>
+<script src="vehicles.js?v=7"></script>
 <script>
 'use strict';
 // 모든 보험계약 정보 및 등록번호는 시연용 가상값입니다. 차량 이미지만 사용자가 제공한 캡처에서 발췌했습니다.
 let current=vehicles[0].id,page='home',modal='',discounts=['adas'];
-const v=()=>vehicles.find(x=>x.id===current);
+function v(){
+  const vehicle=vehicles.find(item=>item.id===current);
+  if (!vehicle.selfManaged) return vehicle;
+  const {start, renew}=readDemoPolicy();
+  return {...vehicle,start,renew};
+}
 function escapeHTML(x){return String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function changeVehicle(id){current=id;render()}
 function go(p){page=p;render();window.scrollTo({top:0,behavior:'instant'})}
 function imgPlate(){let x=v();return `<div class="plate" aria-label="일부 가린 차량번호">${escapeHTML(x.plate)}</div>`}
 function vehicleImage(vehicle){return vehicle.image ? `<img src="${vehicle.image}" alt="${vehicle.name} 참조 이미지">` : ''}
-function vehicleHero(){let x=v();return `<div class="chooseWrap"><select aria-label="차량 선택" class="carSelect" onchange="changeVehicle(this.value)">${vehicles.map(y=>`<option value="${y.id}" ${y.id===x.id?'selected':''}>${escapeHTML(y.display)}</option>`).join('')}</select></div><p class="carIntro">차량을 선택하면 보험·사고지원 정보가 함께 변경됩니다.</p>${x.image ? `<div class="carStage">${vehicleImage(x)}</div>` : ''}<div class="plateArea">${imgPlate()}<div class="plateCaption">차량번호 · 끝 두 자리 숨김</div></div>`}
+function vehicleHero(){let x=v();return `<div class="chooseWrap"><select aria-label="차량 선택" class="carSelect" onchange="changeVehicle(this.value)">${vehicles.map(y=>`<option value="${y.id}" ${y.id===x.id?'selected':''}>${escapeHTML(y.display)}</option>`).join('')}</select></div><p class="carIntro">차량을 선택하면 보험·사고지원 정보가 함께 변경됩니다.</p>${x.image ? `<div class="carStage">${vehicleImage(x)}</div>` : ''}<div class="plateArea">${imgPlate()}<div class="plateCaption">${x.selfManaged?'시연용 가상 차량번호':'차량번호 · 끝 두 자리 숨김'}</div></div>`}
 function insurerBrand(name){
   const contact=contactForInsurer(name);
   const logo=contact ? `<img class="insurerLogo ${contact.darkLogoBackground?'dark':''}" src="${contact.logo}" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true;this.style.display='none'">` : '';
   return `${logo}<span>${escapeHTML(name)}</span>`;
 }
-function insuranceCard(){let x=v();return `<section class="card"><div class="row"><span class="label">등록 보험사</span><span class="status">${coverageStatus(x)}</span></div><div class="name insurerBrand" data-insurer-brand>${insurerBrand(insurerFor(x))}</div><div class="hair"></div><div class="row"><span class="label">보험기간</span><b style="font-size:14px">${insurancePeriod(x)}</b></div><p class="notice" style="margin-bottom:0">보험 변경·갱신 내역은 운영자가 업데이트하며 고객은 수정하지 않습니다.</p></section>`}
-function home(){return `<p class="topline">MY VEHICLE PASS</p>${vehicleHero()}${insuranceCard()}<h2 class="section">사고가 발생했다면</h2>${actions()}<h2 class="section">차량 관리</h2><button class="menuLine" onclick="go('discount')"><span>놓칠 수 있는 할인정보</span><i>›</i></button><button class="menuLine" onclick="go('history')"><span>사고접수·차량이력</span><i>›</i></button><p class="notice">이 사이트는 디자인·기능 시연용으로, 실제 보험계약 조회 및 사고접수·상담·첨부파일 전송은 지원하지 않습니다.</p>`}
+function insuranceCard(){let x=v();return `<section class="card"><div class="row"><span class="label">등록 보험사</span><span class="status">${coverageStatus(x)}</span></div><div class="name insurerBrand" data-insurer-brand>${insurerBrand(insurerFor(x))}</div><div class="hair"></div><div class="row"><span class="label">보험기간</span><b style="font-size:14px">${escapeHTML(insurancePeriod(x))}</b></div>${x.selfManaged?'':'<p class="notice" style="margin-bottom:0">보험 변경·갱신 내역은 운영자가 업데이트하며 고객은 수정하지 않습니다.</p>'}</section>`}
+function home(){return `<p class="topline">MY VEHICLE PASS</p>${vehicleHero()}${insuranceCard()}${v().selfManaged?demoPolicyForm():''}<h2 class="section">사고가 발생했다면</h2>${actions()}<h2 class="section">차량 관리</h2><button class="menuLine" onclick="go('discount')"><span>놓칠 수 있는 할인정보</span><i>›</i></button><button class="menuLine" onclick="go('history')"><span>사고접수·차량이력</span><i>›</i></button><p class="notice">이 사이트는 디자인·기능 시연용으로, 실제 보험계약 조회 및 사고접수·상담·첨부파일 전송은 지원하지 않습니다.</p>`}
+function demoPolicyForm(){
+  const saved=readDemoPolicy();
+  const mode=saved.mode || 'start';
+  return `<section class="card">
+    <h2 class="section" style="margin-top:0">가상 차량 보험정보 입력</h2>
+    <p class="small">이 브라우저에 저장됩니다.</p>
+    <form id="demoPolicy" onsubmit="saveDemoPolicy(event)" oninput="updatePolicyDates(this)">
+      <label class="formLabel" for="demoInsurer">보험사</label>
+      <input class="field" id="demoInsurer" name="insurer" required maxlength="60" value="${escapeHTML(saved.insurer || '')}" placeholder="보험사 이름 입력">
+      <label class="formLabel" for="demoMode">보험기간 계산</label>
+      <select class="field" id="demoMode" name="mode" onchange="updatePolicyDates(this.form)">
+        <option value="start" ${mode==='start'?'selected':''}>시작일 기준 · 1년</option>
+        <option value="renew" ${mode==='renew'?'selected':''}>종료일 기준 · 1년</option>
+        <option value="custom" ${mode==='custom'?'selected':''}>직접 지정</option>
+      </select>
+      <label class="formLabel" for="demoStart">시작일</label>
+      <input class="field" id="demoStart" name="start" type="date" required min="0001-01-01" max="9999-12-31" value="${escapeHTML(saved.start || '')}" ${mode==='renew'?'readonly':''}>
+      <label class="formLabel" for="demoRenew">종료일</label>
+      <input class="field" id="demoRenew" name="renew" type="date" required min="0001-01-01" max="9999-12-31" value="${escapeHTML(saved.renew || '')}" ${mode==='start'?'readonly':''}>
+      <button class="actionButton" type="submit">보험정보 저장</button>
+      <p class="small" id="demoPolicyStatus" role="status"></p>
+    </form>
+  </section>`;
+}
+
+function updatePolicyDates(form){
+  const {start, renew, mode}=form.elements;
+  start.readOnly=mode.value==='renew';
+  renew.readOnly=mode.value==='start';
+  if (start.readOnly) start.value=addPolicyYear(renew.value,-1);
+  if (renew.readOnly) renew.value=addPolicyYear(start.value,1);
+  document.getElementById('demoPolicyStatus').textContent='';
+}
+
+function saveDemoPolicy(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  updatePolicyDates(form);
+  const {insurer,start,renew,mode}=form.elements;
+  const name=insurer.value.trim();
+  const status=document.getElementById('demoPolicyStatus');
+  if (!name || !start.value || !renew.value || start.value >= renew.value) {
+    status.textContent='보험사 이름을 입력하고 종료일이 시작일보다 뒤인지 확인하세요.';
+    return;
+  }
+  try {
+    localStorage.setItem(demoPolicyKey, JSON.stringify({
+      insurer:name,start:start.value,renew:renew.value,mode:mode.value
+    }));
+  } catch {
+    status.textContent='저장하지 못했습니다. 브라우저의 사이트 데이터 설정을 확인하세요.';
+    return;
+  }
+  render();
+  document.getElementById('demoPolicyStatus').textContent='보험정보를 저장했습니다.';
+}
+
 function actions(){return `<button class="primary" onclick="showModal('phone')"><span class="glyph">☎</span><span><b>내 보험사 전화하기</b><small>현재 선택된 차량의 보험사 확인</small></span><span class="chev">›</span></button><button class="primary secondary" onclick="go('video')"><span class="glyph">▣</span><span><b>영상분석 접수</b><small>사고 영상과 정보를 바탕으로 분석 신청</small></span><span class="chev">›</span></button><button class="primary secondary" onclick="go('loss')"><span class="glyph">▤</span><span><b>격락손해 접수</b><small>차량 수리정보 및 관련 서류 접수</small></span><span class="chev">›</span></button>`}
 function accident(){return `<p class="topline">ACCIDENT SUPPORT</p><div class="title">사고지원</div><p class="sub">선택한 차량의 보험정보와 사고지원 메뉴입니다.</p><div class="inlineVehicle">${vehicleImage(v())}${escapeHTML(v().name)} · ${escapeHTML(v().plate||'번호 미등록')}</div>${insuranceCard()}${actions()}<p class="notice">긴급상황에서는 인명안전을 우선 확보하고 필요한 경우 119 또는 112로 연락하세요. 스마트핏 문의는 보험사의 공식 사고접수를 대체하지 않습니다.</p>`}
 function form(kind){let video=kind==='video';return `<button class="back" onclick="go('accident')">‹ 사고지원으로 돌아가기</button><p class="topline">SERVICE REQUEST</p><div class="title">${video?'영상분석':'격락손해'} 접수</div><p class="sub">차량은 현재 선택된 정보가 자동 반영되며, 이 페이지는 시연용입니다.</p><div class="inlineVehicle">${vehicleImage(v())}<div>${escapeHTML(v().name)}<div class="small">${escapeHTML(v().plate||'번호 미등록')}</div></div></div><form onsubmit="submitMock(event,'${kind}')"><label class="formLabel">신청자 성함</label><input class="field" name="name" required placeholder="성함" autocomplete="off"><label class="formLabel">연락처</label><input class="field" name="phone" type="tel" required placeholder="010-0000-0000"><label class="formLabel">사고 일시</label><input class="field" name="when" type="datetime-local" required><label class="formLabel">사고 장소</label><input class="field" name="where" placeholder="사고 장소 입력">${video?'<label class="formLabel">영상·사진 첨부 (체험용)</label><input class="field" type="file" accept="video/*,image/*" multiple>':'<label class="formLabel">수리견적·정비서류 첨부 (체험용)</label><input class="field" type="file" accept=".pdf,image/*" multiple>'}<label class="formLabel">사고 내용</label><textarea class="field" rows="4" placeholder="사고 내용 또는 확인이 필요한 사항"></textarea><label class="check" style="border:0"><input type="checkbox" required> 실제 데이터가 전송되지 않는 시연임을 확인</label><button class="actionButton" type="submit">모의 접수 완료</button></form>`}
 function submitMock(e,kind){e.preventDefault();showModal('done')}
 function discount(){const items=[['mileage','마일리지 할인'],['blackbox','블랙박스 할인'],['adas','첨단안전장치 할인'],['safe','안전운전 할인'],['child','자녀 할인'],['connected','커넥티드카 할인']];return `<p class="topline">DISCOUNT CHECK</p><div class="title">놓친 할인정보</div><p class="sub">차량·보험사별 특약 조건을 확인해야 합니다. 아래는 할인 후보 선택 시연입니다.</p><div class="inlineVehicle">${vehicleImage(v())}${escapeHTML(v().name)} · ${escapeHTML(v().plate||'번호 미등록')}</div><section class="card">${items.map(([id,name])=>`<label class="check"><input type="checkbox" ${discounts.includes(id)?'checked':''} onchange="toggleDiscount('${id}',this.checked)">${name}</label>`).join('')}<div class="mutedBox"><div class="label">확인할 할인특약 후보</div><div class="count">${discounts.length}개</div></div></section><p class="notice">실제 할인 적용 여부·중복할인·특약 가입 가능 기간 등은 보험사와 가입조건에 따라 다릅니다.</p>`}
 function toggleDiscount(id,on){discounts=on?[...new Set([...discounts,id])]:discounts.filter(x=>x!==id);render()}
-function history(){let x=v();return `<p class="topline">VEHICLE HISTORY</p><div class="title">차량 이력</div><p class="sub">선택한 차량을 기준으로 표시합니다.</p><div class="inlineVehicle">${vehicleImage(x)}${escapeHTML(x.name)} · ${escapeHTML(x.plate||'번호 미등록')}</div><div class="records"><div class="record"><span>보험사</span><b data-current-insurer>${escapeHTML(insurerFor(x))}</b></div><div class="record"><span>보험기간</span><b>${insurancePeriod(x)}</b></div><div class="record"><span>스마트핏 사고접수 기록</span><b>${escapeHTML(x.history)}</b></div><div class="record"><span>외부 카히스토리 자료</span><b>미연동</b></div></div><p class="notice">스마트핏 접수기록이 없다는 사실은 실제 무사고를 보증하지 않습니다.</p>`}
+function history(){let x=v();return `<p class="topline">VEHICLE HISTORY</p><div class="title">차량 이력</div><p class="sub">선택한 차량을 기준으로 표시합니다.</p><div class="inlineVehicle">${vehicleImage(x)}${escapeHTML(x.name)} · ${escapeHTML(x.plate||'번호 미등록')}</div><div class="records"><div class="record"><span>보험사</span><b data-current-insurer>${escapeHTML(insurerFor(x))}</b></div><div class="record"><span>보험기간</span><b>${escapeHTML(insurancePeriod(x))}</b></div><div class="record"><span>스마트핏 사고접수 기록</span><b>${escapeHTML(x.history)}</b></div><div class="record"><span>외부 카히스토리 자료</span><b>미연동</b></div></div><p class="notice">스마트핏 접수기록이 없다는 사실은 실제 무사고를 보증하지 않습니다.</p>`}
 function render(){document.getElementById('screen').innerHTML=({home,accident,video:()=>form('video'),loss:()=>form('loss'),discount,history})[page]();document.getElementById('nav').innerHTML=[['home','⌂','내 차량'],['accident','☎','사고지원'],['discount','％','할인정보'],['history','▤','차량이력']].map(([id,ic,l])=>`<button class="${page===id||(id==='accident'&&['video','loss'].includes(page))?'on':''}" onclick="go('${id}')"><span>${ic}</span>${l}</button>`).join('')}
 function showModal(type){
   const x=v();
@@ -51,6 +113,9 @@ function closeModal(e){if(e&&e.target!==e.currentTarget)return;document.getEleme
 render();
 
 window.addEventListener('storage', event => {
+  if (v().selfManaged && (event.key === demoPolicyKey || event.key === null)) {
+    render();
+  }
   if (event.key !== insurerStorageKey && event.key !== null) return;
   const brand=document.querySelector('[data-insurer-brand]');
   if (brand) brand.innerHTML=insurerBrand(insurerFor(v()));
