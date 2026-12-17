@@ -7,13 +7,13 @@ const vehicles = [
   },
   {
     id: 'model-y', name: '테슬라 모델 Y', display: '테슬라 모델 Y', plate: '63수58**',
-    image: 'assets/tesla_model_y_user.png', insurer: '현대해상',
+    image: 'tesla-model-y.png', insurer: '현대해상',
     start: '2026-05-21', renew: '2027-05-21',
     history: '시연용 접수 기록 없음'
   },
   {
     id: 'model-yl', name: '테슬라 모델 YL', display: '테슬라 모델 YL', plate: '14모59**',
-    insurer: 'DB손해보험', start: '2026-05-22', renew: '2027-05-22',
+    image: 'tesla-model-yl.png', insurer: 'DB손해보험', start: '2026-05-22', renew: '2027-05-22',
     history: '시연용 접수 기록 없음'
   }
 ];
@@ -44,4 +44,22 @@ function readInsurerOverrides() {
 function insurerFor(vehicle) {
   const saved = readInsurerOverrides()[vehicle.id];
   return typeof saved === 'string' && saved.trim() ? saved : vehicle.insurer;
+}
+
+const insurerContacts = {
+  '현대해상': {
+    phone: '1588-5656',
+    logo: 'https://www.hi.co.kr/assets/images/web/hi_logo-w.png',
+    darkLogoBackground: true
+  },
+  'DB손해보험': {
+    phone: '1588-0100',
+    logo: 'https://www.idbins.com/pcweb/bizxpress/cmy/__media/img_ci_02.png'
+  }
+};
+
+function contactForInsurer(name) {
+  const normalized = name.replace(/\s+/g, '');
+  const key = { '현대해상화재보험': '현대해상', 'DB손보': 'DB손해보험' }[normalized] || normalized;
+  return Object.hasOwn(insurerContacts, key) ? insurerContacts[key] : undefined;
 }
