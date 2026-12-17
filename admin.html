@@ -19,32 +19,20 @@
     button { border: 0; background: #345fd0; color: white; font-weight: 700; cursor: pointer; }
     #status { min-height: 1.6em; margin-bottom: 0; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="supabase-config.js"></script>
-  <script src="vehicles.js?v=4"></script>
+  <script src="vehicles.js?v=5"></script>
 </head>
 <body>
   <a href="./">‹ 내 차량으로 돌아가기</a>
   <h1>보험사 변경</h1>
-  <p>저장한 보험사 이름은 고객 화면에 실시간으로 반영됩니다.</p>
-  <form id="login" hidden>
-    <label for="email">관리자 이메일</label>
-    <input id="email" type="email" autocomplete="username" required>
-    <label for="password">비밀번호</label>
-    <input id="password" type="password" autocomplete="current-password" required>
-    <button type="submit">로그인</button>
+  <p>저장한 보험사 이름은 이 브라우저의 고객 화면에만 반영됩니다.</p>
+  <form id="insurance">
+    <label for="vehicle">차량 선택</label>
+    <select id="vehicle"></select>
+    <label for="insurer">내 보험사</label>
+    <input id="insurer" required maxlength="60" autocomplete="off">
+    <button type="submit">저장</button>
   </form>
-  <div id="editor" hidden>
-    <form id="insurance">
-      <label for="vehicle">차량 선택</label>
-      <select id="vehicle"></select>
-      <label for="insurer">내 보험사</label>
-      <input id="insurer" required maxlength="60" autocomplete="off">
-      <button type="submit">저장</button>
-    </form>
-    <button id="logout" type="button">로그아웃</button>
-  </div>
   <p id="status" role="status" aria-live="polite"></p>
-  <script src="admin.js?v=4"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

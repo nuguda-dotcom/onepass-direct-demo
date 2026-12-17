@@ -30,8 +30,18 @@ function coverageStatus(vehicle) {
   return today > vehicle.renew ? '기간 만료' : '관리자 반영 정보';
 }
 
-const sharedInsurers = new Map();
+const insurerStorageKey = 'smartfit.demo.insurers';
+
+function readInsurerOverrides() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(insurerStorageKey));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
 
 function insurerFor(vehicle) {
-  return sharedInsurers.get(vehicle.id) ?? vehicle.insurer;
+  const saved = readInsurerOverrides()[vehicle.id];
+  return typeof saved === 'string' && saved.trim() ? saved : vehicle.insurer;
 }
